@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palo Alto RFP Triage</title>
+<meta name="claude:search" content="A bid triage sheet for a real, closed public utility RFP from the City of Palo Alto Utilities. Each requirement is mapped to native fit, partner, or confirm-with-expert, with public proof points and a recommended bid strategy. It looks like a sales team's compliance matrix with filters, plus a short write-up of how the triage could be automated with AI and quality checks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a sales desk's bid/no-bid sheet, calm and exact
+   IDEA the compliance matrix a bid team fills in before deciding to respond
+   PICTURE a requirement-by-requirement coverage strip, coloured by verdict, filterable
+   COLOUR white ground, navy #152D49 ink, Bidgely blue #499ED7 for native fit, slate #8592A0 for partner, amber for confirm
+   TYPE Montserrat 800 titles, Montserrat 400 body
+   LAYOUT laptop: finding + figures across the top, matrix full width below; phone: stacked, matrix as cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1a2b);--panel:light-dark(#f3f7fb,#13253b);--ink:light-dark(#152D49,#e6eef7);--mute:light-dark(#5b6b7c,#9fb0c2);--line:light-dark(#d9e3ee,#22384f);--blue:#499ED7;--slate:light-dark(#8592A0,#7f8d9c);--amber:light-dark(#c98a12,#e0a93a);--navy:#152D49}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Montserrat,Helvetica,Arial,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{line-height:1.12;letter-spacing:-.02em;margin:0;text-wrap:balance}
+a{color:inherit}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--navy);color:#fff}
+.top .by{font-size:14px;color:#b9cde2;margin:0 0 14px}
+.top h1{font-size:clamp(30px,4.2vw,46px);font-weight:800;max-width:22ch}
+.top p.lede{font-size:17px;max-width:66ch;color:#dbe7f3;margin:16px 0 0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin-top:28px}
+.fg{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:14px 16px}
+.fg b{display:block;font-size:clamp(28px,3vw,36px);font-weight:800;line-height:1.1}
+.fg span{font-size:14px;color:#c9d9ea}
+.fg.n b{color:var(--blue)}
+.hero{display:grid;gap:28px}
+@media(min-width:900px){.hero{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:end}.hero .figs{grid-template-columns:1fr 1fr;margin-top:0}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <p class="by">Independent prototype by Anirudh Chennamaneni for Bidgely's Sales &amp; Growth Strategy role. Built from public information only.</p>
+  <div class="hero"><div>
+  <h1>Palo Alto's RFP is a CRM buy with a Bidgely-shaped module inside. Bid it with a partner, not alone.</h1>
+  <p class="lede">City of Palo Alto Utilities issued RFP #RFP194982 in July 2025 for a Customer Program Tracking and Management Platform. Most of it is CRM and DSM program tracking. But its optional Behavioral Energy Insights module reads like Bidgely's product page. I mapped every requirement to see where Bidgely fits, where a partner has to lead, and what needs an expert to confirm.</p>
+  </div>
+  <div class="figs" id="figs"></div></div>
+ </div>
+</header>
+
+<style>
+.mat{background:var(--bg)}
+.mhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.mhead h2{font-size:clamp(24px,2.6vw,30px);font-weight:800}
+.mhead p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:600 14px Montserrat,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button:focus-visible,.row:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.strip{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:0 0 18px;gap:2px}
+.strip i{display:block;height:100%}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:22px 0 8px}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) 8.5em minmax(0,1.5fr);gap:14px;align-items:start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;background:var(--bg)}
+.row:hover{background:var(--panel)}
+.req b{display:block;font-weight:600}
+.req small{color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:14px;white-space:nowrap;color:#fff}
+.t-native{background:var(--blue)}.t-partner{background:var(--slate)}.t-confirm{background:var(--amber)}
+.why{font-size:15px}
+.why .src{display:none;font-size:13px;color:var(--mute);margin-top:6px}
+.row.open .src{display:block}
+.legend{font-size:13px;color:var(--mute);margin-top:14px}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr);gap:6px}}
+</style>
+<section class="band mat">
+ <div class="wrap">
+  <div class="mhead">
+   <div><h2>Requirement-by-requirement fit</h2><p>Tap a row to see the source. "Native" only where a public Bidgely page backs the claim. Anything I could not verify is marked for an expert, not guessed.</p></div>
+   <div class="chips" role="group" aria-label="Filter by verdict">
+    <button id="f-all" data-f="all" aria-pressed="true">All</button>
+    <button id="f-native" data-f="native" aria-pressed="false">Bidgely native</button>
+    <button id="f-partner" data-f="partner" aria-pressed="false">Partner leads</button>
+    <button id="f-confirm" data-f="confirm" aria-pressed="false">Confirm with expert</button>
+   </div>
+  </div>
+  <div class="strip" id="strip" aria-hidden="true"></div>
+  <div id="rows"></div>
+  <p class="legend">RFP text is quoted or closely paraphrased from the published RFP. Bidgely figures are from bidgely.com as of 9 Dec 2026.</p>
+ </div>
+</section>
+
+<style>
+.plan{background:var(--panel)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(18em,1fr));gap:20px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h3{font-size:20px;font-weight:700;margin-bottom:10px}
+.card p,.card li{font-size:15px}
+.card ul,.card ol{padding-left:20px;margin:8px 0 0}
+.card li{margin-bottom:6px}
+.plan h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin-bottom:18px}
+</style>
+<section class="band plan">
+ <div class="wrap">
+  <h2>What I'd recommend, and why</h2>
+  <div class="cols">
+   <div class="card">
+    <h3>Bid as the named behavioral partner</h3>
+    <p>The core ask (workflows, portals, SAP payments, Exchange email, ENERGY STAR Portfolio Manager, ISO 27001) is a CRM platform. Priming that would mean promising things Bidgely doesn't sell. The optional module is the opposite: all six listed features map to live Bidgely products with published results.</p>
+    <p>So: find the platform vendor most likely to prime, and join their bid with the Behavioral Energy Insights module. Bidgely's existing DSM-world partners (CLEAResult, TRC, Resource Innovations) are the first people I'd ask who they would team with.</p>
+   </div>
+   <div class="card">
+    <h3>Worth it, if the response is cheap</h3>
+    <p>CPAU is small: about 25,000 residential customers on a three-year term. On its own that is a modest contract. The upside is a California municipal reference, plus electric and gas data (Bidgely has gas results at NW Natural and SoCalGas).</p>
+    <p>That makes it exactly the kind of bid where the cost of responding decides the answer. If a partial-fit response takes two weeks, pass. If it takes two days, bid.</p>
+   </div>
+   <div class="card">
+    <h3>Three questions before deciding</h3>
+    <ol>
+     <li>Has Bidgely integrated with SmartWorks Compass, CPAU's meter data system?</li>
+     <li>Can the insights sit inside a partner's CRM screen, as the RFP asks?</li>
+     <li>CPAU also runs water. Is water usage in scope for us, or a clean "no"?</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.ai h2{font-size:clamp(24px,2.6vw,30px);font-weight:800;margin-bottom:8px}
+.ai .sub{color:var(--mute);max-width:66ch;margin:0 0 20px}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.step{padding:18px;border-right:1px solid var(--line);position:relative}
+.step:last-child{border-right:0}
+.step .k{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;font-size:14px;margin-bottom:10px}
+.step h3{font-size:17px;font-weight:700;margin-bottom:6px}
+.step p{font-size:14px;margin:0;color:var(--mute)}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px;margin-top:22px}
+.chk{border-left:4px solid var(--blue);padding:4px 0 4px 14px}
+.chk b{display:block}
+.chk span{font-size:14px;color:var(--mute)}
+@media(max-width:700px){.step{border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}}
+</style>
+<section class="band ai">
+ <div class="wrap">
+  <h2>Making this a two-day job with AI</h2>
+  <p class="sub">I built this sheet by hand with AI help in one evening. Here is how I'd turn it into a repeatable workflow for every RFP and RFI, with the checks I'd put on it before anyone trusts the output.</p>
+  <div class="flow">
+   <div class="step"><span class="k">1</span><h3>Extract</h3><p>Pull every requirement from the RFP PDF into rows with a fixed schema: section, text, mandatory or optional.</p></div>
+   <div class="step"><span class="k">2</span><h3>Match</h3><p>Match each row only against an approved library of Bidgely claims, each with its source. No library match means no claim.</p></div>
+   <div class="step"><span class="k">3</span><h3>Verdict</h3><p>Native needs a cited proof point. Everything else becomes Partner or Confirm, routed to the right expert.</p></div>
+   <div class="step"><span class="k">4</span><h3>Review</h3><p>Sales engineering signs off technical claims; commercial and finance leads sign off pricing and commitments.</p></div>
+  </div>
+  <div class="checks">
+   <div class="chk"><b>Zero unsupported claims</b><span>Every "native" verdict must trace to a source. One miss fails the run.</span></div>
+   <div class="chk"><b>Human spot check</b><span>An expert re-grades a sample of rows each time, and disagreements become new test cases.</span></div>
+   <div class="chk"><b>Time and win rate</b><span>Track hours per response and win rate on partial-fit bids, before and after.</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.foot{background:var(--navy);color:#c9d9ea;font-size:14px}
+.foot a{color:#fff}
+.foot ul{padding-left:18px;margin:8px 0 0}
+.foot p{margin:0 0 6px}
+</style>
+<footer class="band foot">
+ <div class="wrap">
+  <p><b style="color:#fff">About this page.</b> Made by Anirudh Chennamaneni (anirudhsai55@gmail.com) as part of an application. Not made by, endorsed by or affiliated with Bidgely or the City of Palo Alto. The RFP closed on 21 Aug 2025; I don't know whether Bidgely looked at it, and I'm using it only as a worked example.</p>
+  <p>Sources</p>
+  <ul>
+   <li><a href="https://media.governmentnavigator.com/media/bid/1753904994_2025-07-30_RFP194982.pdf">City of Palo Alto Utilities, RFP #RFP194982 (PDF)</a></li>
+   <li><a href="https://www.bidgely.com/bidgely-solution-dsm">Bidgely: DSM Performance</a></li>
+   <li><a href="https://www.bidgely.com/customer-engagement-solutions">Bidgely: Customer Engagement</a></li>
+   <li><a href="https://www.bidgely.com/partners">Bidgely: Partners</a></li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+const D='https://www.bidgely.com/bidgely-solution-dsm', C='https://www.bidgely.com/customer-engagement-solutions', H='https://www.bidgely.com/';
+const rows=[
+ ['Optional module: Behavioral Energy Insights','Home Energy Reports with similar-home benchmarks','Item 1','native','Bidgely HERs: 2+ TWh cumulative savings; Rocky Mountain Power saved 41 GWh at 25% lower program cost than legacy HERs.',D],
+ ['Optional module: Behavioral Energy Insights','Usage disaggregation (appliance-level estimates)','Item 2','native','Bidgely\'s core technology: appliance-level disaggregation of AMI data.',H],
+ ['Optional module: Behavioral Energy Insights','Behavioral nudges and tips by season or segment','Item 3','native','Behavioral Engagement Agent picks the next tip, program or rate coaching per household.',D],
+ ['Optional module: Behavioral Energy Insights','Alerts for unusual usage, bill spikes, savings','Item 4','native','Proactive Usage Notifications: 85% verified CSAT; 50%+ fewer high-bill calls at a large western IOU.',C],
+ ['Optional module: Behavioral Energy Insights','Segmentation to find high-impact DSM audiences','Item 5','native','Program Targeting Agent scores every premise for program fit; 15% lower marketing cost per enrollment.',D],
+ ['Optional module: Behavioral Energy Insights','Impact tracking of behavior programs','Item 6','native','Evaluated results published: PNM 9.2 GWh (127% of filed goal); NW Natural 238% of contracted savings.',D],
+ ['Optional module: Behavioral Energy Insights','Savings attribution methodology to industry standards','B.A','native','Third-party evaluated programs, e.g. Pacific Power, rated by evaluator Cadmus.',D],
+ ['Optional module: Behavioral Energy Insights','Compatibility with CPAU\'s AMI data (SmartWorks Compass MDMS)','A.2','confirm','Bidgely ingests AMI data widely; a Compass integration is not mentioned publicly. Ask solutions engineering.',''],
+ ['Optional module: Behavioral Energy Insights','Insights shown inside the CRM next to customer records','A.3','confirm','Bidgely embeds in CSR consoles (CSR Copilot); embedding in the prime\'s CRM depends on the partner.',C],
+ ['Optional module: Behavioral Energy Insights','A/B testing and segmentation analysis','B.B','confirm','Segmentation is public; A/B testing as a customer-facing feature is not described. Confirm.',''],
+ ['Optional module: Behavioral Energy Insights','Dashboards for open rates, participation, behavior change','C.A','native','Engagement metrics reported publicly, e.g. PSEG Long Island: 20M emails, 59% open rate.',D],
+ ['Core platform','Program workflow management, no-code steps, approvals','Section A','partner','CRM and program-tracking software. Not a Bidgely product area in public materials.',''],
+ ['Core platform','Customer portal with SSO, applications, documents','Section B','partner','Program application portal. Prime vendor. Bidgely could power the "recommended programs" piece (B.3.b).',''],
+ ['Core platform','Contractor portal and role-based access','Sections C, D','partner','Prime vendor.',''],
+ ['Core platform','Program financial management, SAP payments','Section F','partner','Prime vendor; requires real-time SAP integration.',''],
+ ['Core platform','Full CRM: communication logs, Exchange email, surveys','Section H','partner','Prime vendor.',''],
+ ['Core platform','Customer segmentation and program recommendation engines','G.3','native','Program Targeting Agent and Program Eligibility Explainers.',D],
+ ['Core platform','Predictive analytics for program targeting','I.3','native','Targeting from appliance profiles; DR recruitment at 43% lower cost per kW ($149 vs $260).',D],
+ ['Integrations and security','SAP (CIS and ERP) without batch uploads','Tech A.B','partner','Prime vendor.',''],
+ ['Integrations and security','Daily or hourly AMI/MDM ingestion for electric, gas, water','Tech A.D','confirm','Electric and gas are covered publicly (gas: NW Natural, SoCalGas). Water is not mentioned. Confirm or exclude.',''],
+ ['Integrations and security','ENERGY STAR Portfolio Manager API, ISO 27001','Tech A.E, C.2','partner','Prime vendor; Bidgely\'s own certifications to be confirmed by security team.','']
+];
+const lab={native:'Bidgely native',partner:'Partner leads',confirm:'Confirm with expert'};
+const col={native:'var(--blue)',partner:'var(--slate)',confirm:'var(--amber)'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=k=>rows.filter(r=>r[3]===k).length;
+const opt=rows.filter(r=>r[0].startsWith('Optional')&&r[2].startsWith('Item'));
+document.getElementById('figs').innerHTML=[
+ ['n',opt.filter(r=>r[3]==='native').length+' of '+opt.length,'features in the optional module backed by public Bidgely results'],
+ ['',rows.length,'requirement groups mapped'],
+ ['',n('partner'),'groups a CRM partner would need to lead'],
+ ['',n('confirm'),'questions for a Bidgely expert before bidding']
+].map(f=>'<div class="fg '+f[0]+'"><b>'+f[1]+'</b><span>'+f[2]+'</span></div>').join('');
+document.getElementById('strip').innerHTML=rows.map(r=>'<i style="flex:1;background:'+col[r[3]]+'" title="'+esc(r[1])+'"></i>').join('');
+let f='all';
+const draw=()=>{let g='',h='';rows.forEach((r,i)=>{if(f!=='all'&&r[3]!==f)return;if(r[0]!==g){g=r[0];h+='<div class="grp">'+esc(g)+'</div>'}
+ h+='<div class="row" tabindex="0" role="button" aria-expanded="false" id="r'+i+'"><div class="req"><b>'+esc(r[1])+'</b><small>RFP '+esc(r[2])+'</small></div><div><span class="tag t-'+r[3]+'">'+lab[r[3]]+'</span></div><div class="why">'+esc(r[4])+'<div class="src">'+(r[5]?'Source: <a href="'+esc(r[5])+'">'+esc(r[5].replace('https://',''))+'</a>':'No public Bidgely source; verdict is my read of the RFP.')+'</div></div></div>'});
+ document.getElementById('rows').innerHTML=h};
+draw();
+document.getElementById('rows').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('.row');if(!r)return;r.classList.toggle('open');r.setAttribute('aria-expanded',r.classList.contains('open'))});
+document.getElementById('rows').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.row');if(!r)return;e.preventDefault();r.click()});
+document.querySelectorAll('.chips button').forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()}));
+}
+</script>
+</body>
+</html>
